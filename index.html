@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>小4漢字練習</title>
+<meta name="description" content="小学4年生の漢字を、ノートに書いて練習するアプリ">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="漢字練習">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#b5321c">
+<link rel="preload" href="fonts/klee-one-subset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script src="version.js"></script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<noscript>このアプリを使うには、JavaScript をオンにしてください。</noscript>
+
+<!-- ホーム -->
+<main id="home" class="screen" hidden>
+  <h1 class="app-title">小4漢字練習</h1>
+
+  <div id="update-banner" class="banner" role="status" hidden>
+    <span>新しいバージョンがあります</span>
+    <button type="button" class="btn small primary" data-act="apply-update">更新する</button>
+  </div>
+
+  <form id="settings">
+    <fieldset>
+      <legend>範囲</legend>
+      <div class="choices">
+        <label><input type="radio" name="range" value="grade4"><span>4年生の<wbr>漢字</span></label>
+        <label><input type="radio" name="range" value="review"><span>おさらい</span></label>
+        <label><input type="radio" name="range" value="mix"><span>ミックス</span></label>
+      </div>
+      <p id="range-note" class="note"></p>
+      <div id="sub-area" hidden>
+        <label class="select-label" for="sub">絞り込み</label>
+        <select id="sub" name="sub"></select>
+        <p id="sub-kanji" class="kanji-list" hidden></p>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>形式</legend>
+      <div class="choices">
+        <label><input type="radio" name="format" value="write"><span>書き</span></label>
+        <label><input type="radio" name="format" value="read"><span>読み</span></label>
+        <label><input type="radio" name="format" value="mixed"><span>混ぜる</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>問題数</legend>
+      <div class="choices">
+        <label><input type="radio" name="count" value="5"><span>5問</span></label>
+        <label><input type="radio" name="count" value="10"><span>10問</span></label>
+        <label><input type="radio" name="count" value="20"><span>20問</span></label>
+      </div>
+    </fieldset>
+  </form>
+
+  <div id="install-area" hidden>
+    <button type="button" class="btn" data-act="install">ホーム画面に追加</button>
+  </div>
+  <p class="foot">
+    <button type="button" class="link" data-act="about">このアプリについて</button>
+    <span class="version"></span>
+  </p>
+
+  <div class="actions">
+    <button type="button" class="btn primary big" data-act="start">スタート</button>
+    <button type="button" class="btn" id="review-button" data-act="review"></button>
+  </div>
+</main>
+
+<!-- 問題 -->
+<main id="quiz" class="screen" hidden>
+  <header class="bar">
+    <button type="button" class="link" data-act="quit">やめる</button>
+    <span class="review-label" hidden>復習</span>
+  </header>
+  <h2 class="guide" tabindex="-1">ノートに番号と答えを書こう</h2>
+  <ol id="quiz-list" class="questions"></ol>
+  <div class="actions">
+    <button type="button" class="btn primary big" data-act="show-answers">答えを見る</button>
+  </div>
+</main>
+
+<!-- 答え合わせ -->
+<main id="answer" class="screen" hidden>
+  <header class="bar">
+    <span class="bar-title">答え合わせ</span>
+    <span class="review-label" hidden>復習</span>
+  </header>
+  <h2 class="guide" tabindex="-1">間違えた問題を押してチェックしよう</h2>
+  <ol id="answer-list" class="questions"></ol>
+  <div class="actions grid">
+    <button type="button" class="btn wide" id="retry-wrong" data-act="retry-wrong" hidden>間違えた問題だけ もう一度</button>
+    <button type="button" class="btn primary wide" data-act="next">新しい問題</button>
+    <button type="button" class="btn" data-act="again">同じ問題を<wbr>もう一度</button>
+    <button type="button" class="btn" data-act="home">ホームへ</button>
+  </div>
+</main>
+
+<!-- このアプリについて -->
+<main id="about" class="screen" hidden>
+  <header class="bar">
+    <button type="button" class="link" data-act="back-home">もどる</button>
+  </header>
+  <h2 class="page-title" tabindex="-1">このアプリについて</h2>
+  <p>漢字の問題を見て、答えをノートに書くアプリです。丸つけは、画面の答えと見くらべて自分か家の人がします。</p>
+
+  <section>
+    <h3>バージョン</h3>
+    <p><span class="version"></span>(<span id="updated">2026年12月23日</span>更新)</p>
+    <button type="button" class="btn" data-act="check-update">最新版に更新する</button>
+    <p id="update-status" class="note" role="status"></p>
+  </section>
+
+  <section>
+    <h3>復習リスト</h3>
+    <p class="note">間違えた問題が入ります。2回つづけて正解すると外れます。</p>
+    <div id="mistake-list"></div>
+    <button type="button" class="btn" id="clear-button" data-act="clear">リストを空にする</button>
+  </section>
+
+  <section id="install-guide">
+    <h3>ホーム画面に追加する方法</h3>
+    <h4>iPhone(Safari)</h4>
+    <ol class="steps">
+      <li>
+        <svg class="step-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M17 19h-5v22h24V19h-5M24 29V6m-7 7 7-7 7 7"/></svg>
+        <span>画面の下か上にある共有ボタンを押す。見えないときは「…」の中にある</span>
+      </li>
+      <li>
+        <svg class="step-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="8" width="32" height="32" rx="7"/><path d="M24 16v16m-8-8h16"/></svg>
+        <span>メニューを上に動かして「ホーム画面に追加」を押す</span>
+      </li>
+      <li>
+        <svg class="step-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="m16 25 6 6 11-13"/></svg>
+        <span>右上の「追加」を押す</span>
+      </li>
+    </ol>
+    <h4>Android(Chrome)</h4>
+    <ol class="steps">
+      <li>
+        <svg class="step-icon dots" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="11" r="3"/><circle cx="24" cy="24" r="3"/><circle cx="24" cy="37" r="3"/></svg>
+        <span>右上のメニューを押す</span>
+      </li>
+      <li>
+        <svg class="step-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="8" width="32" height="32" rx="7"/><path d="M24 16v16m-8-8h16"/></svg>
+        <span>「ホーム画面に追加」を押し、「インストール」を選ぶ</span>
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <h3>記録について</h3>
+    <p>復習リストと設定は、この端末の中だけに保存します。外には送りません。ほかの端末とは共有されません。</p>
+    <p>iPhone では、Safari とホーム画面のアイコンで保存場所が別になります。Safari は、長く開いていないと記録を消すことがあります。記録を残すため、ホーム画面に追加したアイコンから使ってください。</p>
+  </section>
+
+  <section>
+    <h3>出題範囲</h3>
+    <p><strong>4年生の漢字</strong>:4年生で習う202字。20字ごとのまとまりや、都道府県の漢字にしぼれます。</p>
+    <p><strong>おさらい</strong>:1〜3年生の漢字のうち、間違えやすいもの。次の5つの型があります。</p>
+    <ul>
+      <li>形のにた字(大・犬・太など)</li>
+      <li>画数の多い字(曜・鼻・歯など)</li>
+      <li>同じ読みの字(早い・速いなど)</li>
+      <li>送りがな(少ない・教えるなど)</li>
+      <li>特別な読み(今日・七夕など)</li>
+    </ul>
+    <p><strong>ミックス</strong>:4年生の漢字7割と、おさらい3割。</p>
+    <p class="note">問題文の文字:Klee One(SIL Open Font License)</p>
+  </section>
+</main>
+
+<dialog id="dialog" aria-labelledby="dialog-text">
+  <p id="dialog-text"></p>
+  <div class="dialog-buttons">
+    <button type="button" class="btn" id="dialog-no">いいえ</button>
+    <button type="button" class="btn primary" id="dialog-yes">はい</button>
+  </div>
+</dialog>
+</body>
+</html>
