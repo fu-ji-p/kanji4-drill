@@ -31,6 +31,13 @@
     <button type="button" class="btn small primary" data-act="apply-update">更新する</button>
   </div>
 
+  <section id="mastery" aria-labelledby="mastery-title">
+    <h2 id="mastery-title">4年生の漢字の習得率</h2>
+    <p class="mastery-row"><b class="mastery-percent"></b><span id="mastery-count"></span></p>
+    <svg id="mastery-bar" viewBox="0 0 202 10" preserveAspectRatio="none" aria-hidden="true"><rect class="done" height="10"/><rect class="almost" height="10"/></svg>
+    <p id="mastery-almost" class="note"></p>
+  </section>
+
   <form id="settings">
     <fieldset>
       <legend>範囲</legend>
@@ -82,6 +89,7 @@
 <main id="quiz" class="screen" hidden>
   <header class="bar">
     <button type="button" class="link" data-act="quit">やめる</button>
+    <span class="quiz-mastery">習得 <b class="mastery-percent"></b></span>
     <span class="review-label" hidden>復習</span>
   </header>
   <h2 class="guide" tabindex="-1">ノートに番号と答えを書こう</h2>
@@ -117,9 +125,19 @@
 
   <section>
     <h3>バージョン</h3>
-    <p><span class="version"></span>(<span id="updated">2026年12月23日</span>更新)</p>
+    <p><span class="version"></span>(<span id="updated">2026年12月26日</span>更新)</p>
     <button type="button" class="btn" data-act="check-update">最新版に更新する</button>
     <p id="update-status" class="note" role="status"></p>
+  </section>
+
+  <section>
+    <h3>習得率</h3>
+    <p>4年生の漢字202字のうち、習得した漢字の割合です。「書き」の問題で2回つづけて正解すると、その漢字を習得したことになります。</p>
+    <ul>
+      <li>習得した漢字も、間違えると習得から外れます。もう一度2回つづけて正解すると、もどります</li>
+      <li>同じ問題をその日のうちに解きなおしても、1回と数えます</li>
+      <li>「読み」の問題と、「おさらい」の漢字は数えません</li>
+    </ul>
   </section>
 
   <section>
@@ -161,7 +179,7 @@
 
   <section>
     <h3>記録について</h3>
-    <p>復習リストと設定は、この端末の中だけに保存します。外には送りません。ほかの端末とは共有されません。</p>
+    <p>習得率、復習リスト、設定は、この端末の中だけに保存します。外には送りません。ほかの端末とは共有されません。</p>
     <p>iPhone では、Safari とホーム画面のアイコンで保存場所が別になります。Safari は、長く開いていないと記録を消すことがあります。記録を残すため、ホーム画面に追加したアイコンから使ってください。</p>
   </section>
 

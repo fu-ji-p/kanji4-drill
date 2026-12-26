@@ -1,4 +1,4 @@
-// version: 1.0.0
+// version: 1.1.0
 importScripts("version.js");
 
 const PREFIX = "kanji4-v";
@@ -13,6 +13,7 @@ const PRECACHE = [
   "js/quiz.js",
   "js/storage.js",
   "js/mistakes.js",
+  "js/mastery.js",
   "js/pwa.js",
   "data/kanji.js",
   "data/questions-grade4.js",

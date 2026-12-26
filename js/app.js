@@ -1,9 +1,10 @@
 // 画面の切りかえとイベント
-import { GRADE4_GROUPS, PREF_KANJI } from "../data/kanji.js";
+import { GRADE4, GRADE4_GROUPS, PREF_KANJI } from "../data/kanji.js";
 import { QUESTIONS_GRADE4 } from "../data/questions-grade4.js";
 import { QUESTIONS_REVIEW } from "../data/review.js";
 import { createQuiz, parseText } from "./quiz.js";
 import { applyResults, countMistakes, createReview, emptyMistakes, listMistakes, pruneMistakes, willClear } from "./mistakes.js";
+import { applyMastery, pruneMastery, summarize } from "./mastery.js";
 import { load, save } from "./storage.js";
 import { applyUpdate, checkUpdate, initPwa, isIOS, isStandalone, promptInstall } from "./pwa.js";
 
@@ -28,6 +29,7 @@ const CHOICES = {
 let screen = "";
 let settings = loadSettings();
 let mistakes = pruneMistakes(load("mistakes", null), ALL.map((q) => q.id));
+let mastery = pruneMastery(load("mastery", null), GRADE4);
 let session = null; // { items: [{ question, mode }], wrong: Set(番号), review: 復習かどうか }
 let canInstall = false;
 
@@ -107,8 +109,21 @@ async function keepAwake(on) {
 }
 document.addEventListener("visibilitychange", () => { if (wantAwake) keepAwake(true); });
 
+// ---- 習得率 ----
+function renderMastery() {
+  const { total, mastered, almost, percent } = summarize(mastery, GRADE4);
+  for (const e of document.querySelectorAll(".mastery-percent")) e.textContent = `${percent}%`;
+  $("#mastery-count").textContent = `${total}字のうち ${mastered}字`;
+  $("#mastery-almost").textContent = almost ? `あと1回で習得 ${almost}字` : "";
+  // CSP で style 属性は使えないので、SVG の属性で長さを変える
+  $("#mastery-bar .done").setAttribute("width", mastered);
+  $("#mastery-bar .almost").setAttribute("x", mastered);
+  $("#mastery-bar .almost").setAttribute("width", almost);
+}
+
 // ---- ホーム ----
 function renderHome() {
+  renderMastery();
   for (const k of ["range", "format", "count"]) {
     $(`#settings [name="${k}"][value="${settings[k]}"]`).checked = true;
   }
@@ -143,6 +158,7 @@ function startSession(items, review) {
   session = { items, review, wrong: new Set() };
   $("#quiz-list").replaceChildren(...items.map(renderQuestion));
   for (const e of document.querySelectorAll(".review-label")) e.hidden = !review;
+  renderMastery();
   show("quiz");
 }
 function startNew() {
@@ -211,9 +227,11 @@ function renderAnswer(item, i) {
 
 // その回の結果を確定して保存してから、次へ進む
 function finish(next) {
-  const results = session.items.map((x, i) => ({ id: x.question.id, mode: x.mode, wrong: session.wrong.has(i) }));
+  const results = session.items.map((x, i) => ({ id: x.question.id, kanji: x.question.kanji, mode: x.mode, wrong: session.wrong.has(i) }));
   mistakes = applyResults(mistakes, results, today());
   save("mistakes", mistakes);
+  mastery = applyMastery(mastery, results, GRADE4, today());
+  save("mastery", mastery);
   next();
 }
 
